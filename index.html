@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f7d6d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Ménage</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="ligne">
+    <button id="prec" aria-label="Mois précédent">‹</button>
+    <h1 id="titre">Ménage</h1>
+    <button id="suiv" aria-label="Mois suivant">›</button>
+  </div>
+  <div class="ligne petit">
+    <span id="qui" class="puce"></span>
+    <span id="etat" class="etat"></span>
+  </div>
+  <nav>
+    <button data-vue="liste" class="actif">À faire</button>
+    <button data-vue="bilan">Bilan</button>
+    <button data-vue="histo">Historique</button>
+  </nav>
+</header>
+<main>
+  <section id="rappel" hidden></section>
+  <section id="v-liste">
+    <div class="semaines" id="semaines"></div>
+    <div class="regroupe">
+      <button data-g="zone" class="actif">Par pièce</button>
+      <button data-g="tache">Par tâche</button>
+    </div>
+    <div id="contenu"></div>
+  </section>
+  <section id="v-bilan" hidden></section>
+  <section id="v-histo" hidden></section>
+</main>
+
+<dialog id="d-personne"><form method="dialog"><h2>Qui êtes-vous ?</h2><div id="choix-personne"></div></form></dialog>
+<dialog id="d-config">
+  <form id="f-config" method="dialog">
+    <h2>Connexion</h2>
+    <p class="aide">À saisir une seule fois sur ce téléphone, ou ouvrir le lien d'activation fourni.</p>
+    <label>Adresse du projet<input id="c-url" type="url" placeholder="https://xxxx.supabase.co" required></label>
+    <label>Clé publique<input id="c-cle" type="text" placeholder="sb_publishable_…" required></label>
+    <label>Code d'accès ménage<input id="c-jeton" type="password" required></label>
+    <button class="primaire" value="ok">Enregistrer</button>
+  </form>
+</dialog>
+<div id="toast" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>
