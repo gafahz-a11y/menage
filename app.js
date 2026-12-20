@@ -88,7 +88,7 @@ function rendreMatrice(F,C){
   for(const ta of T){
     const tr=el('tr'),lab=el('th','tl');
     const s=el('span',null,ta.libelle);lab.append(s);
-    if(ta.frequence!=='semaine')lab.append(el('span','tag',ta.frequence==='mois'?'mois':'sem.'));
+    if(ta.frequence!=='semaine')lab.append(el('span','tag',ta.frequence==='mois'?'mois':'semestre'));
     
     lab.onclick=()=>toast(ta.libelle);tr.append(lab);
     for(const z of Z){
