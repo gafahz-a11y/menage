@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s);
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}};
 const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 const FREQ={semaine:'chaque semaine',mois:'une fois ce mois-ci',semestre:'une fois ce semestre'};
-let cfg=null,feuille=null,mois=null,semaine=1,groupe='zone',vue='liste',personne=LS('personne');
+let cfg=null,feuille=null,mois=null,semaine=1,groupe=LS('groupe')||'matrice',vue='liste',personne=LS('personne');
 
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)}
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
@@ -87,11 +87,41 @@ function ligne(tache,zone,F){
   b.onclick=()=>cocher(p,tache.id,zone.id,b);
   return b;
 }
+const COURT={'cuisine':'Cuisine','entree-couloir':'Entrée','salon':'Salon','toilettes-rdc':'WC RDC','escalier':'Escalier','couloir-etage':'Couloir étage','sdb-enfant':'SdB enfants','chambre-clement':'Ch. Clément','chambre-lea':'Ch. Léa','chambre-parents':'Ch. parents','sdb-parents':'SdB parents','combles':'Combles'};
+function rendreMatrice(F,C){
+  const T=feuille.taches,Z=feuille.zones;
+  const w=el('div','matrice'),t=el('table'),hd=el('tr');
+  hd.append(el('th','coin'));
+  for(const z of Z){const th=el('th','zh');const s=el('span',null,COURT[z.id]||z.nom);th.title=z.nom;th.append(s);th.onclick=()=>toast(z.nom);hd.append(th)}
+  t.append(hd);
+  for(const ta of T){
+    const tr=el('tr'),lab=el('th','tl');
+    const zs=Z.filter(z=>ta.zones.includes(z.id));
+    const fa=zs.filter(z=>F.has(cle(periodeDe(ta.frequence),ta.id,z.id))).length;
+    const s=el('span',null,ta.libelle);lab.append(s);
+    if(ta.frequence!=='semaine')lab.append(el('span','tag',ta.frequence==='mois'?'mois':'sem.'));
+    lab.append(el('small',null,fa+'/'+zs.length));
+    lab.onclick=()=>toast(ta.libelle);tr.append(lab);
+    for(const z of Z){
+      const td=el('td');
+      if(ta.zones.includes(z.id)){
+        const p=periodeDe(ta.frequence),f=F.get(cle(p,ta.id,z.id));
+        const b=el('button','mc'+(f?' fait':''),f?(nomPers(f.par)[0]||'✓'):'');
+        b.setAttribute('aria-label',ta.libelle+' – '+z.nom);
+        b.onclick=()=>cocher(p,ta.id,z.id,b);td.append(b);
+      }else td.append(el('span','na','·'));
+      tr.append(td);
+    }
+    t.append(tr);
+  }
+  w.append(t);C.append(w);
+}
 function rendreListe(){
   rendreSemaines();
   const F=faits(),C=$('#contenu');C.replaceChildren();
   const T=feuille.taches,Z=feuille.zones;
-  if(groupe==='zone'){
+  if(groupe==='matrice')rendreMatrice(F,C);
+  else if(groupe==='zone'){
     for(const z of Z){
       const ts=T.filter(t=>t.zones.includes(z.id));if(!ts.length)continue;
       const fa=ts.filter(t=>F.has(cle(periodeDe(t.frequence),t.id,z.id))).length;
@@ -186,7 +216,7 @@ function choisirPersonne(){
 
 /* ---- démarrage ---- */
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{vue=b.dataset.vue;rendre();if(vue==='bilan')rendreBilan();if(vue==='histo')rendreHisto()});
-document.querySelectorAll('.regroupe button').forEach(b=>b.onclick=()=>{groupe=b.dataset.g;rendre()});
+document.querySelectorAll('.regroupe button').forEach(b=>b.onclick=()=>{groupe=b.dataset.g;LS('groupe',groupe);rendre()});
 $('#prec').onclick=()=>{mois=decaler(mois,-1);charger.sem=1;semaine=1;charger();if(vue==='bilan')rendreBilan()};
 $('#suiv').onclick=()=>{mois=decaler(mois,1);charger.sem=1;semaine=1;charger();if(vue==='bilan')rendreBilan()};
 $('#qui').onclick=choisirPersonne;
