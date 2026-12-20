@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s);
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}};
 const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 const FREQ={semaine:'chaque semaine',mois:'une fois ce mois-ci',semestre:'une fois ce semestre'};
-let cfg=null,feuille=null,mois=null,semaine=1,groupe=LS('groupe')||'matrice',vue='liste',personne=LS('personne');
+let cfg=null,feuille=null,mois=null,semaine=1,vue='liste',personne=LS('personne');
 
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)}
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
@@ -77,18 +77,6 @@ function rendreSemaines(){
   const s=$('#semaines');s.replaceChildren();
   for(let i=1;i<=4;i++){const b=el('button',(i===semaine?'actif ':'')+(i===feuille.semaine_courante?'courante':''),'Sem. '+i);
     b.onclick=()=>{semaine=i;rendre()};s.append(b)}
-  document.querySelectorAll('.regroupe button').forEach(b=>b.classList.toggle('actif',b.dataset.g===groupe));
-}
-function ligne(tache,zone,F){
-  const p=periodeDe(tache.frequence),f=F.get(cle(p,tache.id,zone.id));
-  const b=el('button','case'+(f?' fait':''));
-  b.append(el('span','b',f?'✓':''));
-  const l=el('span','l',groupe==='zone'?tache.libelle:zone.nom);
-  if(tache.frequence!=='semaine')l.append(el('span','tag',tache.frequence==='mois'?'mois':'semestre'));
-  b.append(l);
-  if(f)b.append(el('span','par',nomPers(f.par)));
-  b.onclick=()=>cocher(p,tache.id,zone.id,b);
-  return b;
 }
 const COURT={'cuisine':'Cuisine','entree-couloir':'Entrée','salon':'Salon','toilettes-rdc':'WC RDC','escalier':'Escalier + étage','sdb-enfant':'SdB enfants','chambre-clement':'Ch. Clément','chambre-lea':'Ch. Léa','chambre-parents':'Ch. parents','sdb-parents':'SdB parents','combles':'Combles'};
 function rendreMatrice(F,C){
@@ -119,24 +107,8 @@ function rendreMatrice(F,C){
 }
 function rendreListe(){
   rendreSemaines();
-  const F=faits(),C=$('#contenu');C.replaceChildren();
-  const T=feuille.taches,Z=feuille.zones;
-  if(groupe==='matrice')rendreMatrice(F,C);
-  else if(groupe==='zone'){
-    for(const z of Z){
-      const ts=T.filter(t=>t.zones.includes(z.id));if(!ts.length)continue;
-      const fa=ts.filter(t=>F.has(cle(periodeDe(t.frequence),t.id,z.id))).length;
-      const c=el('div','carte'),h=el('h3',null,z.nom);h.append(el('small',null,fa+'/'+ts.length));c.append(h);
-      for(const t of ts)c.append(ligne(t,z,F));C.append(c);
-    }
-  }else{
-    for(const t of T){
-      const zs=Z.filter(z=>t.zones.includes(z.id));
-      const fa=zs.filter(z=>F.has(cle(periodeDe(t.frequence),t.id,z.id))).length;
-      const c=el('div','carte'),h=el('h3',null,t.libelle);h.append(el('small',null,fa+'/'+zs.length));c.append(h);
-      for(const z of zs)c.append(ligne(t,z,F));C.append(c);
-    }
-  }
+  const C=$('#contenu');C.replaceChildren();
+  rendreMatrice(faits(),C);
 }
 async function cocher(p,t,z,bouton){
   if(!personne){await choisirPersonne();if(!personne)return}
@@ -217,7 +189,6 @@ function choisirPersonne(){
 
 /* ---- démarrage ---- */
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{vue=b.dataset.vue;rendre();if(vue==='bilan')rendreBilan();if(vue==='histo')rendreHisto()});
-document.querySelectorAll('.regroupe button').forEach(b=>b.onclick=()=>{groupe=b.dataset.g;LS('groupe',groupe);rendre()});
 $('#prec').onclick=()=>{mois=decaler(mois,-1);charger.sem=1;semaine=1;charger();if(vue==='bilan')rendreBilan()};
 $('#suiv').onclick=()=>{mois=decaler(mois,1);charger.sem=1;semaine=1;charger();if(vue==='bilan')rendreBilan()};
 $('#qui').onclick=choisirPersonne;
