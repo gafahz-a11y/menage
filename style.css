@@ -67,5 +67,4 @@ input{display:block;width:100%;padding:10px;font-size:16px;border-radius:10px;bo
 .mc.fait{line-height:36px}
 .na{color:var(--l)}
 
-.matrice .g-debut{border-left:1px solid var(--g)}
-.matrice .g-fin{border-right:1px solid var(--g)}
+.matrice .g-trait{border-left:1px solid var(--l)}

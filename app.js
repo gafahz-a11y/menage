@@ -79,11 +79,9 @@ function rendreSemaines(){
     b.onclick=()=>{semaine=i;rendre()};s.append(b)}
 }
 const COURT={'cuisine':'Cuisine','entree-couloir':'Entrée','salon':'Salon','toilettes-rdc':'WC RDC','escalier':'Escalier + étage','sdb-enfant':'SdB enfants','chambre-clement':'Ch. Clément','chambre-lea':'Ch. Léa','chambre-parents':'Ch. parents','sdb-parents':'SdB parents','combles':'Combles'};
-const GROUPES=[['toilettes-rdc','sdb-enfant','sdb-parents'],['chambre-clement','chambre-lea','chambre-parents']];
-function bordGroupe(id){
-  for(const g of GROUPES){const i=g.indexOf(id);if(i>=0)return (i===0?' g-debut':'')+(i===g.length-1?' g-fin':'')}
-  return '';
-}
+/* traits verticaux fins : avant les WC+SdB, avant les chambres, avant les combles */
+const TRAIT_AVANT=['toilettes-rdc','chambre-clement','combles'];
+function bordGroupe(id){return TRAIT_AVANT.includes(id)?' g-trait':''}
 function rendreMatrice(F,C){
   const T=feuille.taches,Z=feuille.zones;
   const w=el('div','matrice'),t=el('table'),hd=el('tr');
