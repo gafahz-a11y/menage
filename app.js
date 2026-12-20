@@ -87,7 +87,7 @@ function ligne(tache,zone,F){
   b.onclick=()=>cocher(p,tache.id,zone.id,b);
   return b;
 }
-const COURT={'cuisine':'Cuisine','entree-couloir':'Entrée','salon':'Salon','toilettes-rdc':'WC RDC','escalier':'Escalier','couloir-etage':'Couloir étage','sdb-enfant':'SdB enfants','chambre-clement':'Ch. Clément','chambre-lea':'Ch. Léa','chambre-parents':'Ch. parents','sdb-parents':'SdB parents','combles':'Combles'};
+const COURT={'cuisine':'Cuisine','entree-couloir':'Entrée','salon':'Salon','toilettes-rdc':'WC RDC','escalier':'Escalier + étage','sdb-enfant':'SdB enfants','chambre-clement':'Ch. Clément','chambre-lea':'Ch. Léa','chambre-parents':'Ch. parents','sdb-parents':'SdB parents','combles':'Combles'};
 function rendreMatrice(F,C){
   const T=feuille.taches,Z=feuille.zones;
   const w=el('div','matrice'),t=el('table'),hd=el('tr');
