@@ -96,11 +96,9 @@ function rendreMatrice(F,C){
   t.append(hd);
   for(const ta of T){
     const tr=el('tr'),lab=el('th','tl');
-    const zs=Z.filter(z=>ta.zones.includes(z.id));
-    const fa=zs.filter(z=>F.has(cle(periodeDe(ta.frequence),ta.id,z.id))).length;
     const s=el('span',null,ta.libelle);lab.append(s);
     if(ta.frequence!=='semaine')lab.append(el('span','tag',ta.frequence==='mois'?'mois':'sem.'));
-    lab.append(el('small',null,fa+'/'+zs.length));
+    
     lab.onclick=()=>toast(ta.libelle);tr.append(lab);
     for(const z of Z){
       const td=el('td');
