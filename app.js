@@ -75,9 +75,19 @@ function rendre(){
   if(vue==='liste')rendreListe();
   if(vue==='repas')rendreRepas();
 }
+function numSemaine(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const j=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-j);const a=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-a)/86400000+1)/7)}
+/* une semaine appartient au mois de son jeudi : S1..S4 = 1er..4e jeudi (un 5e jeudi se coche avec S4) */
+function libellesSemaines(m){
+  const [a,n]=m.split('-').map(Number),nums=[];
+  for(let j=1;j<=31;j++){const d=new Date(a,n-1,j);if(d.getMonth()!==n-1)break;if(d.getDay()===4)nums.push(numSemaine(d))}
+  const L=nums.slice(0,4).map(x=>String(x));
+  if(nums.length>4)L[3]=nums[3]+'-'+nums[4];
+  return L;
+}
 function rendreSemaines(){
   const s=$('#semaines');s.replaceChildren();
-  for(let i=1;i<=4;i++){const b=el('button',(i===semaine?'actif ':'')+(i===feuille.semaine_courante?'courante':''),'Sem. '+i);
+  const L=libellesSemaines(feuille.mois);
+  for(let i=1;i<=4;i++){const b=el('button',(i===semaine?'actif ':'')+(i===feuille.semaine_courante?'courante':''),'Sem. '+L[i-1]);
     b.onclick=()=>{semaine=i;rendre()};s.append(b)}
 }
 const COURT={'cuisine':'Cuisine','entree-couloir':'Entrée','salon':'Salon','toilettes-rdc':'WC RDC','escalier':'Escalier + étage','sdb-enfant':'SdB enfants','chambre-clement':'Ch. Clément','chambre-lea':'Ch. Léa','chambre-parents':'Ch. parents','sdb-parents':'SdB parents','combles':'Combles'};
