@@ -62,8 +62,11 @@ async function charger(silencieux){
 async function ouvrirCfg(){LS('cfg',null);cfg=await demanderCfg();charger()}
 
 /* ---- rendu ---- */
+function hauteurEntete(){document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px')}
+addEventListener('resize',hauteurEntete);
 function rendre(){
   if(!feuille)return;
+  hauteurEntete();
   $('#titre').textContent=titreMois(feuille.mois);
   $('#qui').textContent='👤 '+(personne?nomPers(personne):'Choisir…');
   $('#v-liste').hidden=vue!=='liste';$('#v-bilan').hidden=vue!=='bilan';$('#v-histo').hidden=vue!=='histo';
