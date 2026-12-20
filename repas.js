@@ -8,6 +8,8 @@ const dateLocale=s=>{const [a,m,j]=s.split('-').map(Number);return new Date(a,m-
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const jc=s=>{const d=dateLocale(s);return d.getDate()+' '+MOIS_C[d.getMonth()]};
 const titreSemaine=()=>rep?('Semaine du '+jc(rep.debut)):'Repas';
+const debutAujourdhui=()=>{const d=new Date();return iso(new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+1)%7)))};
+const semainePassee=()=>!!rep&&rep.debut<debutAujourdhui();
 function decalerSemaine(n){const d=dateLocale(rep.debut);d.setDate(d.getDate()+7*n);repSous='menus';chargerRepas(iso(d))}
 
 async function chargerRepas(debut){
@@ -32,7 +34,7 @@ function rendreRepas(){
   for(const [k,t] of [['menus','Menus'],['courses','Courses'],['dimanche','Dimanche']]){
     const b=el('button',k===repSous?'actif':'',t);b.onclick=()=>{repSous=k;rendreRepas()};sous.append(b)}
   S.append(sous);
-  if(!rep.existe){
+  if(!rep.existe&&!semainePassee()){
     const v=el('div','vide');
     v.append(el('p',null,'Pas encore de menus pour cette semaine.'));
     const b=el('button','primaire','Proposer les repas du soir');b.onclick=async()=>{b.disabled=true;b.textContent='Je cherche…';await agir('repas_proposer',{})};
@@ -41,38 +43,31 @@ function rendreRepas(){
   if(repSous==='menus')menus(S);else if(repSous==='courses')vueCourses(S);else vueDimanche(S);
 }
 function puceCat(c){const [t,col]=CAT[c]||[c,'#888'];const s=el('span','cat',t);s.style.setProperty('--c',col);return s}
+function ligneRepas(lib,r,serv,i){
+  const b=el('button',(serv==='midi'?'rmidi':'rplat')+(r&&(r.plat||r.libre)?'':' vide-p'));
+  const c=el('div','rcont');
+  if(r&&r.plat){c.append(el('span','rnom',r.plat.nom));if(serv==='soir')c.append(puceCat(r.plat.categorie));if(r.libre&&r.libre!==r.plat.nom)c.append(el('small','rorig',r.libre))}
+  else if(r&&r.libre){c.append(el('span','rnom',r.libre));if(serv==='soir')c.append(el('span','cat libre','libre'))}
+  else c.append(el('span','rnom','+ ajouter'));
+  b.append(el('b','lab',lib),c);b.onclick=()=>ouvrirSheet(i,serv);return b;
+}
 function menus(S){
   rep.jours.forEach((j,i)=>{
     const c=el('div','rjour');
     const gauche=el('div','rhaut');
     gauche.append(el('b',null,j.jour),el('small',null,jc(j.date)));
-    c.append(gauche);
-    const corps=el('button','rplat'+(j.plat||j.libre?'':' vide-p'));
-    if(j.plat){corps.append(el('span','rnom',j.plat.nom),puceCat(j.plat.categorie));if(j.libre)corps.append(el('small','rorig',j.libre))}
-    else if(j.libre){corps.append(el('span','rnom',j.libre),el('span','cat libre','libre'))}
-    else corps.append(el('span','rnom','Rien de prévu – toucher pour choisir'));
-    corps.onclick=()=>ouvrirSheet(i,'soir');
-    c.append(corps);
-    const fl=el('div','rfl');
-    const h=el('button',null,'▲');h.setAttribute('aria-label','Intervertir avec '+(i>0?rep.jours[i-1].jour:''));h.disabled=i===0;h.onclick=()=>agir('repas_echanger',{p_jour1:i,p_jour2:i-1});
-    const b=el('button',null,'▼');b.setAttribute('aria-label','Intervertir avec '+(i<6?rep.jours[i+1].jour:''));b.disabled=i===6;b.onclick=()=>agir('repas_echanger',{p_jour1:i,p_jour2:i+1});
-    fl.append(h,b);c.append(fl);
-    const m=j.midi,mb=el('button','rmidi'+(m?'':' vide-p'));
-    mb.append(el('b',null,'Midi'));
-    if(m&&m.plat){mb.append(el('span','rnom',m.plat.nom));if(m.libre&&m.libre!==m.plat.nom)mb.append(el('small','rorig',m.libre))}
-    else if(m&&m.libre)mb.append(el('span','rnom',m.libre));
-    else mb.append(el('span','rnom','+ ajouter'));
-    mb.onclick=()=>ouvrirSheet(i,'midi');
-    c.append(mb);
+    c.append(gauche,ligneRepas('Midi',j.midi,'midi',i),ligneRepas('Soir',j.plat||j.libre?j:null,'soir',i));
     S.append(c);
   });
-  const r=el('button','secondaire','↻ Nouvelle proposition pour toute la semaine');
-  r.onclick=async()=>{
-    if(!repArme){repArme=true;r.textContent='Appuyer encore pour tout remplacer';r.classList.add('arme');setTimeout(()=>{repArme=false;if(r.isConnected){r.textContent='↻ Nouvelle proposition pour toute la semaine';r.classList.remove('arme')}},4000);return}
-    repArme=false;r.disabled=true;await agir('repas_proposer',{p_regenerer:true});
-  };
-  S.append(r);
-  S.append(el('p','aide','Toucher un soir pour changer le plat, l’échanger avec un autre soir ou écrire un texte libre (resto, invités…). ▲ ▼ échangent avec le soir voisin. La ligne « Midi » est facultative : plat de la liste ou texte libre (reste, sandwich, resto…).'));
+  if(!semainePassee()){
+    const r=el('button','secondaire','↻ Nouvelle proposition pour toute la semaine');
+    r.onclick=async()=>{
+      if(!repArme){repArme=true;r.textContent='Appuyer encore pour tout remplacer';r.classList.add('arme');setTimeout(()=>{repArme=false;if(r.isConnected){r.textContent='↻ Nouvelle proposition pour toute la semaine';r.classList.remove('arme')}},4000);return}
+      repArme=false;r.disabled=true;await agir('repas_proposer',{p_regenerer:true});
+    };
+    S.append(r);
+  }
+  S.append(el('p','aide','Toucher un midi ou un soir pour changer le plat, l’échanger avec un autre soir ou écrire un texte libre (resto, restes, invités…).'));
 }
 
 /* ---- feuille de choix d'un soir ---- */
