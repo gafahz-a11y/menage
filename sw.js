@@ -1,4 +1,4 @@
-const V='menage-v5',F=['./','index.html','style.css','app.js','repas.js','manifest.webmanifest','icon.svg','icon-maskable.svg'];
+const V='menage-v6',F=['./','index.html','style.css','app.js','repas.js','manifest.webmanifest','icon.svg','icon-maskable.svg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(F)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{
