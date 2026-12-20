@@ -79,11 +79,16 @@ function rendreSemaines(){
     b.onclick=()=>{semaine=i;rendre()};s.append(b)}
 }
 const COURT={'cuisine':'Cuisine','entree-couloir':'Entrée','salon':'Salon','toilettes-rdc':'WC RDC','escalier':'Escalier + étage','sdb-enfant':'SdB enfants','chambre-clement':'Ch. Clément','chambre-lea':'Ch. Léa','chambre-parents':'Ch. parents','sdb-parents':'SdB parents','combles':'Combles'};
+const GROUPES=[['toilettes-rdc','sdb-enfant','sdb-parents'],['chambre-clement','chambre-lea','chambre-parents']];
+function bordGroupe(id){
+  for(const g of GROUPES){const i=g.indexOf(id);if(i>=0)return (i===0?' g-debut':'')+(i===g.length-1?' g-fin':'')}
+  return '';
+}
 function rendreMatrice(F,C){
   const T=feuille.taches,Z=feuille.zones;
   const w=el('div','matrice'),t=el('table'),hd=el('tr');
   hd.append(el('th','coin'));
-  for(const z of Z){const th=el('th','zh');const s=el('span',null,COURT[z.id]||z.nom);th.title=z.nom;th.append(s);th.onclick=()=>toast(z.nom);hd.append(th)}
+  for(const z of Z){const th=el('th','zh'+bordGroupe(z.id));const s=el('span',null,COURT[z.id]||z.nom);th.title=z.nom;th.append(s);th.onclick=()=>toast(z.nom);hd.append(th)}
   t.append(hd);
   for(const ta of T){
     const tr=el('tr'),lab=el('th','tl');
@@ -92,7 +97,7 @@ function rendreMatrice(F,C){
     
     lab.onclick=()=>toast(ta.libelle);tr.append(lab);
     for(const z of Z){
-      const td=el('td');
+      const td=el('td',bordGroupe(z.id).trim());
       if(ta.zones.includes(z.id)){
         const p=periodeDe(ta.frequence),f=F.get(cle(p,ta.id,z.id));
         const b=el('button','mc'+(f?' fait':''),f?(nomPers(f.par)[0]||'✓'):'');
