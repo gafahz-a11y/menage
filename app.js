@@ -42,7 +42,7 @@ function periodeDe(freq){
   if(freq==='mois')return feuille.mois;
   return feuille.semestre;
 }
-function titreMois(m){const [a,n]=m.split('-');return MOIS[+n-1]+' '+a}
+function titreMois(m){const [a,n]=m.split('-');const t=MOIS[+n-1];return t[0].toUpperCase()+t.slice(1)+' '+a}
 function decaler(m,d){let [a,n]=m.split('-').map(Number);n+=d;while(n>12){n-=12;a++}while(n<1){n+=12;a--}return a+'-'+String(n).padStart(2,'0')}
 const nomPers=id=>(feuille.personnes.find(p=>p.id===id)||{nom:id}).nom;
 
@@ -67,11 +67,13 @@ addEventListener('resize',hauteurEntete);
 function rendre(){
   if(!feuille)return;
   hauteurEntete();
-  $('#titre').textContent=titreMois(feuille.mois);
+  $('#titre').textContent=(vue==='repas')?titreSemaine():titreMois(feuille.mois);
   $('#qui').textContent='👤 '+(personne?nomPers(personne):'Choisir…');
-  $('#v-liste').hidden=vue!=='liste';$('#v-bilan').hidden=vue!=='bilan';$('#v-histo').hidden=vue!=='histo';
+  $('#v-liste').hidden=vue!=='liste';$('#v-repas').hidden=vue!=='repas';$('#v-bilan').hidden=vue!=='bilan';$('#v-histo').hidden=vue!=='histo';
+  const R=$('#rappel');R.hidden=!(R.dataset.vis==='1')||vue==='repas';
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('actif',b.dataset.vue===vue));
   if(vue==='liste')rendreListe();
+  if(vue==='repas')rendreRepas();
 }
 function rendreSemaines(){
   const s=$('#semaines');s.replaceChildren();
@@ -141,11 +143,11 @@ async function majRappel(){
     }
     if(bloc.length&&!msgs.length)msgs.push([bloc[0],[]]);
     else if(bloc.length)msgs[0][0]=bloc[0]+' '+msgs[0][0];
-    if(!msgs.length){S.hidden=true;return}
+    if(!msgs.length){S.dataset.vis='';S.hidden=true;return}
     const d=el('div','rappel');d.append(el('b',null,'⏰ '+msgs[0][0]));
     if(msgs[0][1].length){const u=el('ul');msgs[0][1].forEach(x=>u.append(el('li',null,x)));d.append(u)}
-    S.append(d);S.hidden=false;
-  }catch(e){S.hidden=true}
+    S.append(d);S.dataset.vis='1';S.hidden=vue==='repas';
+  }catch(e){S.dataset.vis='';S.hidden=true}
 }
 
 /* ---- bilan & historique ---- */
@@ -191,12 +193,14 @@ function choisirPersonne(){
 }
 
 /* ---- démarrage ---- */
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{vue=b.dataset.vue;rendre();if(vue==='bilan')rendreBilan();if(vue==='histo')rendreHisto()});
-$('#prec').onclick=()=>{mois=decaler(mois,-1);charger.sem=1;semaine=1;charger();if(vue==='bilan')rendreBilan()};
-$('#suiv').onclick=()=>{mois=decaler(mois,1);charger.sem=1;semaine=1;charger();if(vue==='bilan')rendreBilan()};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{vue=b.dataset.vue;rendre();if(vue==='bilan')rendreBilan();if(vue==='histo')rendreHisto();if(vue==='repas'&&!rep)chargerRepas()});
+$('#prec').onclick=()=>{if(vue==='repas'){decalerSemaine(-1);return}
+  mois=decaler(mois,-1);charger.sem=1;semaine=1;charger();if(vue==='bilan')rendreBilan()};
+$('#suiv').onclick=()=>{if(vue==='repas'){decalerSemaine(1);return}
+  mois=decaler(mois,1);charger.sem=1;semaine=1;charger();if(vue==='bilan')rendreBilan()};
 $('#qui').onclick=choisirPersonne;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cfg){charger(true);majRappel()}});
-setInterval(()=>{if(!document.hidden&&cfg&&vue==='liste')charger(true)},30000);
+setInterval(()=>{if(document.hidden||!cfg)return;if(vue==='liste')charger(true);else if(vue==='repas')rafraichirRepas()},30000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 (async()=>{
   cfg=lireCfg()||await demanderCfg();

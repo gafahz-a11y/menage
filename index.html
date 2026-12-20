@@ -8,7 +8,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <title>Ménage</title>
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 <header>
@@ -23,6 +23,7 @@
   </div>
   <nav>
     <button data-vue="liste" class="actif">À faire</button>
+    <button data-vue="repas">Repas</button>
     <button data-vue="bilan">Bilan</button>
     <button data-vue="histo">Historique</button>
   </nav>
@@ -33,10 +34,12 @@
     <div class="semaines" id="semaines"></div>
     <div id="contenu"></div>
   </section>
+  <section id="v-repas" hidden></section>
   <section id="v-bilan" hidden></section>
   <section id="v-histo" hidden></section>
 </main>
 
+<dialog id="d-plat"><div id="sheet"></div></dialog>
 <dialog id="d-personne"><form method="dialog"><h2>Qui êtes-vous ?</h2><div id="choix-personne"></div></form></dialog>
 <dialog id="d-config">
   <form id="f-config" method="dialog">
@@ -49,6 +52,7 @@
   </form>
 </dialog>
 <div id="toast" role="status"></div>
-<script src="app.js?v=11"></script>
+<script src="repas.js?v=12"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>
